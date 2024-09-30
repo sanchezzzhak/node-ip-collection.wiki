@@ -2,6 +2,7 @@
 * axios `npm i axios`
 * commander `npm i commander`
 * node-ip-collection `npm i node-ip-collection`
+
 2 create misc script for download database
 
 .misc/generate-vpn-ips.js
@@ -289,7 +290,7 @@ function findSpamBotByIp(ip) {
 loadCollectionVpn();
 loadCollectionSpambot();
 
-cosnt ip = '';
+const ip = '';
 const botResult = findSpamBotByIp(ip);
 const vpnResult = findVpnByIp(ip);
 console.log({botResult, vpnResult});  
