@@ -73,34 +73,24 @@ const downloads = async () => {
  * @return {string}
  */
 const getVpnName = (line) => {
-	if (/protonvpn|proton.me/.test(line)) {
-		return '2';
-	}
-	if (/nordvpn/.test(line)) {
-		return '3';
-	}
-	if (/1clickvpn/.test(line)) {
-		return '4'
-	}
-	if (/hola|holax/.test(line)) {
-		return '5'
-	}
-	if (/windscribe|whiskergalaxy/.test(line)) {
-		return '6'
-	}
-	if (/\.ninja/.test(line)) {
-		return '7'
-	}
-	if (/telleport/.test(line)) {
-		return '8'
-	}
-	if (/setupvpn/.test(line)) {
-		return '9'
-	}
-	if (/protect-my-ip|my-safe-net/.test(line)) {
-		return '10'
-	}
-	return '1';
+    const vpnPatterns = {
+        'protonvpn|proton.me': '2',
+        'nordvpn': '3',
+        '1clickvpn': '4',
+        'hola|holax': '5',
+        'windscribe|whiskergalaxy': '6',
+        '\\.ninja': '7',
+        'telleport': '8',
+        'setupvpn': '9',
+        'protect-my-ip|my-safe-net': '10'
+    };
+
+    for (const [pattern, id] of Object.entries(vpnPatterns)) {
+        if (new RegExp(pattern).test(line)) {
+            return id;
+        }
+    }
+    return '1';
 };
 
 const grabRangeNameList = async (file) => {
