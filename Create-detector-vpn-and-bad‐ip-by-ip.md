@@ -37,35 +37,32 @@ const AMAZON_URL = 'https://ip-ranges.amazonaws.com/ip-ranges.json';
 const VPN_NAME_URL = 'https://raw.githubusercontent.com/az0/vpn_ip/refs/heads/main/data/output/ip.txt';
 
 const stageUpdate = () => {
-	if (!fs.existsSync(FILE_LAST_UPDATE)) {
-		return true;
-	}
-
-	const currentDate = new Date();
-	const stageUpdateData = JSON.parse(fs.readFileSync(FILE_LAST_UPDATE, {encoding: 'utf8'}));
-	const lastUpdateDate = new Date(stageUpdateData.lastUpdate);
-	return currentDate.getDay() !== lastUpdateDate.getDay();
+  if (!fs.existsSync(FILE_LAST_UPDATE)) {
+    return true;
+  }
+  const currentDate = new Date();
+  const stageUpdateData = JSON.parse(fs.readFileSync(FILE_LAST_UPDATE, {encoding: 'utf8'}));
+  const lastUpdateDate = new Date(stageUpdateData.lastUpdate);
+  return currentDate.getDay() !== lastUpdateDate.getDay();
 }
 
 const stageUpdateStore = () => {
-	const data = {
-		lastUpdate: (new Date()).toISOString(),
-	};
-	fs.writeFileSync(FILE_LAST_UPDATE, JSON.stringify(data));
-	console.log('update stage', data)
+  const data = { lastUpdate: (new Date()).toISOString()};
+  fs.writeFileSync(FILE_LAST_UPDATE, JSON.stringify(data));
+  console.log('update stage', data)
 };
 
 const downloads = async () => {
-	console.log('download fixtures start');
-	const opts = {responseType: 'blob'};
-	const promises = [
-		axios.get(SPAM_BOT_URL, opts).then((res) => fs.writeFileSync(TMP_FILE_SPAM_BOT, res.data)),
-		axios.get(VPN_URL, opts).then((res) => fs.writeFileSync(TMP_FILE_VPN, res.data)),
-		axios.get(DATACENTER_URL, opts).then((res) => fs.writeFileSync(TMP_FILE_DATACENTER, res.data)),
-		axios.get(VPN_NAME_URL, opts).then((res) => fs.writeFileSync(TMP_FILE_VPN_NAME, res.data)),
-	];
-	await Promise.all(promises);
-	console.log('download fixtures complete');
+  console.log('download fixtures start');
+  const opts = {responseType: 'blob'};
+  const promises = [
+    axios.get(SPAM_BOT_URL, opts).then((res) => fs.writeFileSync(TMP_FILE_SPAM_BOT, res.data)),
+    axios.get(VPN_URL, opts).then((res) => fs.writeFileSync(TMP_FILE_VPN, res.data)),
+    axios.get(DATACENTER_URL, opts).then((res) => fs.writeFileSync(TMP_FILE_DATACENTER, res.data)),
+    axios.get(VPN_NAME_URL, opts).then((res) => fs.writeFileSync(TMP_FILE_VPN_NAME, res.data)),
+  ];
+  await Promise.all(promises);
+  console.log('download fixtures complete');
 };
 
 /**
@@ -73,41 +70,41 @@ const downloads = async () => {
  * @return {string}
  */
 const getVpnName = (line) => {
-    const vpnPatterns = {
-        'protonvpn|proton.me': '2',
-        'nordvpn': '3',
-        '1clickvpn': '4',
-        'hola|holax': '5',
-        'windscribe|whiskergalaxy': '6',
-        '\\.ninja': '7',
-        'telleport': '8',
-        'setupvpn': '9',
-        'protect-my-ip|my-safe-net': '10'
-    };
+  const vpnPatterns = {
+    'protonvpn|proton.me': '2',
+    'nordvpn': '3',
+    '1clickvpn': '4',
+    'hola|holax': '5',
+    'windscribe|whiskergalaxy': '6',
+    '\\.ninja': '7',
+    'telleport': '8',
+    'setupvpn': '9',
+    'protect-my-ip|my-safe-net': '10'
+  };
 
-    for (const [pattern, id] of Object.entries(vpnPatterns)) {
-        if (new RegExp(pattern).test(line)) {
-            return id;
-        }
+  for (const [pattern, id] of Object.entries(vpnPatterns)) {
+    if (new RegExp(pattern).test(line)) {
+      return id;
     }
-    return '1';
+  }
+  return '1';
 };
 
 const grabRangeNameList = async (file) => {
-	const rl = createStreamLine(file);
-	const data = {};
-	for await (const line of rl) {
-		if (line !== '' && !line.includes('1.2.3.4')) {
-			const ip = line.split(' ', 1);
-			const name = getVpnName(line);
-			if (data[name] === void 0) {
-				data[name] = [];
-			}
-			data[name].push(ip[0]+'-'+ip[0]);
-		}
-	}
-	rl.close();
-	return data;
+  const rl = createStreamLine(file);
+  const data = {};
+  for await (const line of rl) {
+    if (line !== '' && !line.includes('1.2.3.4')) {
+      const ip = line.split(' ', 1);
+      const name = getVpnName(line);
+      if (data[name] === void 0) {
+        data[name] = [];
+      }
+      data[name].push(ip[0]+'-'+ip[0]);
+    }
+  }
+  rl.close();
+  return data;
 }
 
 const generateRange = (list) => {
