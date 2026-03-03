@@ -1,7 +1,7 @@
-* mysql - `varbinary(16)` + index
-* pg    - `inet` + index
+* mysql - `varbinary(16)` + index (for ipv4+ipv6)
+* pg    - `inet` + index (for ipv4+ipv6)
 * Clickhouse - `IPv6` (support Ipv4 is ip format ::ffff:192.168.1.1) or FixedString(16)
-* sqllite - `BLOB`
+* sqllite - `BLOB` (for ipv4+ipv6)
 
 ----
 
